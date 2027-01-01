@@ -80,6 +80,137 @@
             }
         });
 
+        AFRAME.registerComponent("card-shadow", {
+            init: function () {
+                var canvas = document.createElement("canvas");
+                canvas.width = 128;
+                canvas.height = 128;
+                var ctx = canvas.getContext("2d");
+                var grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 64);
+                grad.addColorStop(0, "rgba(0,0,0,0.4)");
+                grad.addColorStop(1, "rgba(0,0,0,0)");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 128, 128);
+
+                var tex = new THREE.CanvasTexture(canvas);
+                var mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+                var geom = new THREE.PlaneGeometry(0.8, 0.8);
+                var mesh = new THREE.Mesh(geom, mat);
+                mesh.position.set(0, -0.02, 0);
+                mesh.rotation.x = -Math.PI / 2;
+                this.el.object3D.add(mesh);
+            }
+        });
+
+        AFRAME.registerComponent("confetti-burst", {
+            schema: { color: { type: "string", default: "#6c63ff" } },
+            init: function () {
+                this.particles = [];
+                var marker = this.el.closest("a-marker");
+                if (marker) marker.addEventListener("markerFound", this.burst.bind(this));
+            },
+            burst: function () {
+                var parent = this.el.object3D;
+                var baseColor = new THREE.Color(this.data.color);
+                for (var i = this.particles.length - 1; i >= 0; i--) {
+                    parent.remove(this.particles[i].mesh);
+                }
+                this.particles = [];
+
+                for (var i = 0; i < 20; i++) {
+                    var color = baseColor.clone();
+                    color.offsetHSL(Math.random() * 0.2 - 0.1, 0, Math.random() * 0.3 - 0.15);
+                    var mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 1, depthWrite: false });
+                    var geom = new THREE.PlaneGeometry(0.03, 0.03);
+                    var mesh = new THREE.Mesh(geom, mat);
+                    mesh.position.set(0, 0, 0);
+
+                    var angle = Math.random() * Math.PI * 2;
+                    var speed = 0.02 + Math.random() * 0.03;
+                    parent.add(mesh);
+                    this.particles.push({
+                        mesh: mesh,
+                        vx: Math.cos(angle) * speed,
+                        vy: 0.02 + Math.random() * 0.03,
+                        vz: Math.sin(angle) * speed,
+                        life: 1,
+                        decay: 0.015 + Math.random() * 0.01,
+                        rotSpeed: (Math.random() - 0.5) * 0.2
+                    });
+                }
+            },
+            tick: function () {
+                var parent = this.el.object3D;
+                for (var i = this.particles.length - 1; i >= 0; i--) {
+                    var p = this.particles[i];
+                    p.mesh.position.x += p.vx;
+                    p.mesh.position.y += p.vy;
+                    p.mesh.position.z += p.vz;
+                    p.vy -= 0.001;
+                    p.mesh.rotation.z += p.rotSpeed;
+                    p.life -= p.decay;
+                    p.mesh.material.opacity = Math.max(0, p.life);
+                    if (p.life <= 0) {
+                        parent.remove(p.mesh);
+                        p.mesh.geometry.dispose();
+                        p.mesh.material.dispose();
+                        this.particles.splice(i, 1);
+                    }
+                }
+            }
+        });
+
+        AFRAME.registerComponent("floating-symbols", {
+            schema: { color: { type: "string", default: "#6c63ff" } },
+            init: function () {
+                this.symbols = [];
+                this.spawnTimer = 0;
+                this.color = this.data.color;
+            },
+            tick: function (t) {
+                var parent = this.el.object3D;
+                this.spawnTimer++;
+                if (this.spawnTimer > 40 && this.symbols.length < 6) {
+                    this.spawnTimer = 0;
+                    var chars = ["?", "★", "✦", "♦"];
+                    var ch = chars[Math.floor(Math.random() * chars.length)];
+
+                    var canvas = document.createElement("canvas");
+                    canvas.width = 64;
+                    canvas.height = 64;
+                    var ctx = canvas.getContext("2d");
+                    ctx.fillStyle = this.color;
+                    ctx.font = "bold 48px Arial";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(ch, 32, 32);
+
+                    var tex = new THREE.CanvasTexture(canvas);
+                    var mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.8, depthWrite: false });
+                    var geom = new THREE.PlaneGeometry(0.06, 0.06);
+                    var mesh = new THREE.Mesh(geom, mat);
+                    mesh.position.set((Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.05);
+                    parent.add(mesh);
+                    this.symbols.push({ mesh: mesh, life: 1 });
+                }
+
+                for (var i = this.symbols.length - 1; i >= 0; i--) {
+                    var s = this.symbols[i];
+                    s.mesh.position.y += 0.004;
+                    s.mesh.position.x += Math.sin(t / 300 + i) * 0.001;
+                    s.life -= 0.008;
+                    s.mesh.material.opacity = Math.max(0, s.life * 0.8);
+                    s.mesh.scale.setScalar(0.5 + (1 - s.life) * 0.5);
+                    if (s.life <= 0) {
+                        parent.remove(s.mesh);
+                        s.mesh.geometry.dispose();
+                        s.mesh.material.dispose();
+                        this.symbols.splice(i, 1);
+                    }
+                }
+            }
+        });
+
         AFRAME.registerComponent("card-back-texture", {
             schema: { name: { type: "string" }, color: { type: "string", default: "#6c63ff" } },
             init: function () {
@@ -285,6 +416,9 @@
                     animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
                     animation__hover="property: position; from: 0 0 0; to: 0 0.05 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
                     <a-entity card-glow="color: #6c63ff"></a-entity>
+                    <a-entity card-shadow></a-entity>
+                    <a-entity confetti-burst="color: #6c63ff"></a-entity>
+                    <a-entity floating-symbols="color: #6c63ff"></a-entity>
                     <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
                            color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
                     <a-plane position="0 0 0.016" width="0.48" height="0.68"
@@ -305,6 +439,9 @@
                     animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
                     animation__hover="property: position; from: 0 0 0; to: 0 0.05 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
                     <a-entity card-glow="color: #75aadb"></a-entity>
+                    <a-entity card-shadow></a-entity>
+                    <a-entity confetti-burst="color: #75aadb"></a-entity>
+                    <a-entity floating-symbols="color: #75aadb"></a-entity>
                     <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
                            color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
                     <a-plane position="0 0 0.016" width="0.48" height="0.68"
@@ -325,6 +462,9 @@
                     animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
                     animation__hover="property: position; from: 0 0 0; to: 0 0.05 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
                     <a-entity card-glow="color: #e91e63"></a-entity>
+                    <a-entity card-shadow></a-entity>
+                    <a-entity confetti-burst="color: #e91e63"></a-entity>
+                    <a-entity floating-symbols="color: #e91e63"></a-entity>
                     <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
                            color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
                     <a-plane position="0 0 0.016" width="0.48" height="0.68"

@@ -55,12 +55,12 @@ browsers before investing in the full project structure.
 ### 0.5 Mobile validation
 
 #### Exit criteria
-- [ ] Works on Safari iOS (iPhone)
-- [ ] Works on Chrome Android
-- [ ] Tracking is stable (minimal jitter)
-- [ ] 3D card is legible and visually appealing
-- [ ] Acceptable performance (smooth rendering, no dropped frames)
-- [ ] Detection works at reasonable distance (30-50cm)
+- [x] Works on Safari iOS (iPhone)
+- [ ] Works on Chrome Android (not yet tested)
+- [x] Tracking is stable (minimal jitter)
+- [x] 3D card is legible and visually appealing
+- [x] Acceptable performance (smooth rendering, no dropped frames)
+- [x] Detection works at reasonable distance (30-50cm)
 
 ---
 
