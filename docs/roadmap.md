@@ -30,9 +30,9 @@ A standalone visual demo to validate that the AR approach works on mobile
 browsers before investing in the full project structure.
 
 ### 0.1 Basic AR.js + A-Frame setup
-- [ ] Single HTML page loading A-Frame and AR.js from CDN
-- [ ] Camera access working on mobile browsers (Safari iOS, Chrome Android)
-- [ ] Basic marker detection using AR.js barcode markers
+- [x] Single HTML page loading A-Frame and AR.js from CDN
+- [x] Camera access working on mobile browsers (Safari iOS, Chrome Android)
+- [x] Basic marker detection using AR.js barcode markers
 
 ### 0.2 3D card model
 - [ ] Pedestal base (cylinder primitive)
