@@ -17,22 +17,92 @@
         renderer="logarithmicDepthBuffer: true;"
         vr-mode-ui="enabled: false"
     >
+        <a-assets>
+            <img id="tex-question" src="assets/question.svg">
+            <img id="tex-einstein" src="assets/char-einstein.svg">
+            <img id="tex-pikachu" src="assets/char-pikachu.svg">
+            <img id="tex-cleopatra" src="assets/char-cleopatra.svg">
+        </a-assets>
+
+        <!-- Marker 0: Einstein -->
         <a-marker type="barcode" value="0">
-            <a-box position="0 0.5 0" color="#4CC3D9"
-                   animation="property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear">
-            </a-box>
+            <a-entity position="0 0 0" scale="0.8 0.8 0.8">
+                <!-- Pedestal base -->
+                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
+                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
+
+                <!-- Glow ring -->
+                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
+                         material="color: #6c63ff; emissive: #6c63ff; emissiveIntensity: 0.6; opacity: 0.8; transparent: true"></a-torus>
+
+                <!-- Card body -->
+                <a-box position="0 0.55 0" width="0.5" height="0.7" depth="0.03"
+                       color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
+
+                <!-- Front face (character image) -->
+                <a-plane position="0 0.55 0.016" width="0.48" height="0.68"
+                         src="#tex-einstein"></a-plane>
+
+                <!-- Back face (? pattern) -->
+                <a-plane position="0 0.55 -0.016" width="0.48" height="0.68"
+                         rotation="0 180 0" src="#tex-question"></a-plane>
+
+                <!-- Name banner plate -->
+                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
+                       color="#333" metalness="0.3" roughness="0.5"></a-box>
+                <a-text position="0 0.16 0.011" value="Einstein" align="center"
+                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
+            </a-entity>
         </a-marker>
 
+        <!-- Marker 1: Pikachu -->
         <a-marker type="barcode" value="1">
-            <a-sphere position="0 0.5 0" color="#EF2D5E" radius="0.5"
-                      animation="property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear">
-            </a-sphere>
+            <a-entity position="0 0 0" scale="0.8 0.8 0.8">
+                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
+                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
+
+                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
+                         material="color: #ffeb3b; emissive: #ffeb3b; emissiveIntensity: 0.6; opacity: 0.8; transparent: true"></a-torus>
+
+                <a-box position="0 0.55 0" width="0.5" height="0.7" depth="0.03"
+                       color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
+
+                <a-plane position="0 0.55 0.016" width="0.48" height="0.68"
+                         src="#tex-pikachu"></a-plane>
+
+                <a-plane position="0 0.55 -0.016" width="0.48" height="0.68"
+                         rotation="0 180 0" src="#tex-question"></a-plane>
+
+                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
+                       color="#333" metalness="0.3" roughness="0.5"></a-box>
+                <a-text position="0 0.16 0.011" value="Pikachu" align="center"
+                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
+            </a-entity>
         </a-marker>
 
+        <!-- Marker 2: Cleopatra -->
         <a-marker type="barcode" value="2">
-            <a-cylinder position="0 0.5 0" color="#FFC65D" radius="0.5" height="1"
-                        animation="property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear">
-            </a-cylinder>
+            <a-entity position="0 0 0" scale="0.8 0.8 0.8">
+                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
+                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
+
+                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
+                         material="color: #e91e63; emissive: #e91e63; emissiveIntensity: 0.6; opacity: 0.8; transparent: true"></a-torus>
+
+                <a-box position="0 0.55 0" width="0.5" height="0.7" depth="0.03"
+                       color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
+
+                <a-plane position="0 0.55 0.016" width="0.48" height="0.68"
+                         src="#tex-cleopatra"></a-plane>
+
+                <a-plane position="0 0.55 -0.016" width="0.48" height="0.68"
+                         rotation="0 180 0" src="#tex-question"></a-plane>
+
+                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
+                       color="#333" metalness="0.3" roughness="0.5"></a-box>
+                <a-text position="0 0.16 0.011" value="Cleopatra" align="center"
+                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
+            </a-entity>
         </a-marker>
 
         <a-entity camera></a-entity>

@@ -35,12 +35,12 @@ browsers before investing in the full project structure.
 - [x] Basic marker detection using AR.js barcode markers
 
 ### 0.2 3D card model
-- [ ] Pedestal base (cylinder primitive)
-- [ ] Card body (box with thickness) floating above pedestal
-- [ ] Front face with character image texture
-- [ ] Back face with "?" pattern texture
-- [ ] Name banner text below the card
-- [ ] Glow ring (torus primitive)
+- [x] Pedestal base (cylinder primitive)
+- [x] Card body (box with thickness) floating above pedestal
+- [x] Front face with character image texture
+- [x] Back face with "?" pattern texture
+- [x] Name banner text below the card
+- [x] Glow ring (torus primitive)
 
 ### 0.3 Animations
 - [ ] Smooth Y-axis rotation

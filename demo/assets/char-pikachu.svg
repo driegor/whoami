@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560">
+  <rect width="400" height="560" rx="16" fill="#ffeb3b"/>
+  <ellipse cx="200" cy="220" rx="90" ry="100" fill="#fdd835"/>
+  <circle cx="170" cy="200" r="15" fill="#333"/>
+  <circle cx="230" cy="200" r="15" fill="#333"/>
+  <circle cx="174" cy="195" r="5" fill="#fff"/>
+  <circle cx="234" cy="195" r="5" fill="#fff"/>
+  <ellipse cx="160" cy="250" rx="25" ry="15" fill="#e53935" opacity="0.6"/>
+  <ellipse cx="240" cy="250" rx="25" ry="15" fill="#e53935" opacity="0.6"/>
+  <path d="M185 240 Q200 255 215 240" stroke="#333" stroke-width="3" fill="none"/>
+  <polygon points="130,120 110,40 160,100" fill="#fdd835"/>
+  <polygon points="270,120 290,40 240,100" fill="#fdd835"/>
+  <polygon points="110,40 130,60 115,50" fill="#333"/>
+  <polygon points="290,40 270,60 285,50" fill="#333"/>
+  <text x="200" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" font-weight="bold" fill="#333">Pikachu</text>
+</svg>

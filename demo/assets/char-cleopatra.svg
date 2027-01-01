@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" width="400" height="560">
+  <rect width="400" height="560" rx="16" fill="#1a237e"/>
+  <circle cx="200" cy="200" r="90" fill="#d4a574"/>
+  <circle cx="170" cy="185" r="10" fill="#333"/>
+  <circle cx="230" cy="185" r="10" fill="#333"/>
+  <path d="M160 170 L140 160 M240 170 L260 160" stroke="#1a237e" stroke-width="5"/>
+  <path d="M175 230 Q200 245 225 230" stroke="#c62828" stroke-width="4" fill="#c62828"/>
+  <path d="M120 140 L200 80 L280 140 L260 160 L200 110 L140 160 Z" fill="#ffd700"/>
+  <rect x="190" y="80" width="20" height="30" fill="#ffd700"/>
+  <circle cx="200" cy="75" r="12" fill="#ffd700"/>
+  <path d="M110 160 Q100 300 120 350 L140 300 Q130 200 140 160 Z" fill="#333"/>
+  <path d="M290 160 Q300 300 280 350 L260 300 Q270 200 260 160 Z" fill="#333"/>
+  <path d="M140 160 L260 160 Q250 200 200 200 Q150 200 140 160 Z" fill="#333"/>
+  <text x="200" y="430" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-weight="bold" fill="#ffd700">Cleopatra</text>
+</svg>
