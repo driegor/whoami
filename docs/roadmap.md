@@ -48,9 +48,9 @@ browsers before investing in the full project structure.
 - [x] Glow pulse animation
 
 ### 0.4 Multi-marker test
-- [ ] 2-3 different barcode markers, each showing a different character
-- [ ] All markers detected and rendered simultaneously
-- [ ] Printable marker sheet (PDF or PNG)
+- [x] 2-3 different barcode markers, each showing a different character
+- [x] All markers detected and rendered simultaneously
+- [x] Printable marker sheet (PDF or PNG)
 
 ### 0.5 Mobile validation
 
