@@ -30,27 +30,27 @@ A standalone visual demo to validate that the AR approach works on mobile
 browsers before investing in the full project structure.
 
 ### 0.1 Basic AR.js + A-Frame setup
-- [ ] Single HTML page loading A-Frame and AR.js from CDN
-- [ ] Camera access working on mobile browsers (Safari iOS, Chrome Android)
-- [ ] Basic marker detection using AR.js barcode markers
+- [x] Single HTML page loading A-Frame and AR.js from CDN
+- [x] Camera access working on mobile browsers (Safari iOS, Chrome Android)
+- [x] Basic marker detection using AR.js barcode markers
 
 ### 0.2 3D card model
-- [ ] Pedestal base (cylinder primitive)
-- [ ] Card body (box with thickness) floating above pedestal
-- [ ] Front face with character image texture
-- [ ] Back face with "?" pattern texture
-- [ ] Name banner text below the card
-- [ ] Glow ring (torus primitive)
+- [x] Pedestal base (cylinder primitive)
+- [x] Card body (box with thickness) floating above pedestal
+- [x] Front face with character image texture
+- [x] Back face with "?" pattern texture
+- [x] Name banner text below the card
+- [x] Glow ring (torus primitive)
 
 ### 0.3 Animations
-- [ ] Smooth Y-axis rotation
-- [ ] Hover effect (gentle up/down oscillation)
-- [ ] Glow pulse animation
+- [x] Smooth Y-axis rotation
+- [x] Hover effect (gentle up/down oscillation)
+- [x] Glow pulse animation
 
 ### 0.4 Multi-marker test
-- [ ] 2-3 different barcode markers, each showing a different character
-- [ ] All markers detected and rendered simultaneously
-- [ ] Printable marker sheet (PDF or PNG)
+- [x] 2-3 different barcode markers, each showing a different character
+- [x] All markers detected and rendered simultaneously
+- [x] Printable marker sheet (PDF or PNG)
 
 ### 0.5 Mobile validation
 

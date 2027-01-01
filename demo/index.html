@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WhoAmI — AR Demo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; }
+
+        #tap-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #zoom-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #zoom-overlay.visible {
+            display: flex;
+        }
+
+        .card-spinner {
+            perspective: 800px;
+            animation: zoomIn 0.4s ease-out;
+        }
+
+        .card-inner {
+            width: 60vw;
+            max-width: 280px;
+            aspect-ratio: 5 / 7;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spinY 4s linear infinite;
+        }
+
+        .card-inner img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backface-visibility: hidden;
+            object-fit: cover;
+        }
+
+        .card-inner .card-back {
+            transform: rotateY(180deg);
+        }
+
+        #zoom-overlay .name {
+            color: white;
+            font-family: system-ui, sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 20px;
+            animation: zoomIn 0.4s ease-out;
+        }
+
+        #zoom-overlay .hint {
+            color: rgba(255, 255, 255, 0.5);
+            font-family: system-ui, sans-serif;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes spinY {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="tap-layer"></div>
+    <div id="zoom-overlay">
+        <div class="card-spinner">
+            <div class="card-inner">
+                <img id="zoom-img" src="" alt="">
+                <img class="card-back" src="assets/question.svg" alt="?">
+            </div>
+        </div>
+        <div id="zoom-name" class="name"></div>
+        <div class="hint">Tap to close</div>
+    </div>
+
+    <a-scene
+        embedded
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3_HAMMING63;"
+        renderer="logarithmicDepthBuffer: true;"
+        vr-mode-ui="enabled: false"
+    >
+        <a-assets>
+            <img id="tex-question" src="assets/question.svg">
+            <img id="tex-totoro" src="assets/char-totoro.jpg">
+            <img id="tex-messi" src="assets/char-messi.jpg">
+            <img id="tex-einstein" src="assets/char-einstein.jpg">
+        </a-assets>
+
+        <!-- Marker 0: Totoro -->
+        <a-marker type="barcode" value="0">
+            <a-entity position="0 1.2 0" scale="2.5 2.5 2.5">
+                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
+                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
+
+                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
+                         material="color: #6c63ff; emissive: #6c63ff; emissiveIntensity: 0.3; opacity: 0.8; transparent: true"
+                         animation="property: material.emissiveIntensity; from: 0.3; to: 1.0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
+                         animation__scale="property: scale; from: 1 1 1; to: 1.08 1 1.08; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
+
+                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
+                       color="#333" metalness="0.3" roughness="0.5"></a-box>
+                <a-text position="0 0.16 0.011" value="Totoro" align="center"
+                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
+
+                <a-entity
+                    animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
+                    animation__hover="property: position; from: 0 0.5 0; to: 0 0.6 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
+                           color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
+                    <a-plane position="0 0 0.016" width="0.48" height="0.68"
+                             src="#tex-totoro" class="card-face"
+                             data-character="Totoro" data-img="assets/char-totoro.jpg"></a-plane>
+                    <a-plane position="0 0 -0.016" width="0.48" height="0.68"
+                             rotation="0 180 0" src="#tex-question"></a-plane>
+                </a-entity>
+            </a-entity>
+        </a-marker>
+
+        <!-- Marker 1: Messi -->
+        <a-marker type="barcode" value="1">
+            <a-entity position="0 1.2 0" scale="2.5 2.5 2.5">
+                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
+                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
+
+                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
+                         material="color: #75aadb; emissive: #75aadb; emissiveIntensity: 0.3; opacity: 0.8; transparent: true"
+                         animation="property: material.emissiveIntensity; from: 0.3; to: 1.0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
+                         animation__scale="property: scale; from: 1 1 1; to: 1.08 1 1.08; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
+
+                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
+                       color="#333" metalness="0.3" roughness="0.5"></a-box>
+                <a-text position="0 0.16 0.011" value="Messi" align="center"
+                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
+
+                <a-entity
+                    animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
+                    animation__hover="property: position; from: 0 0.5 0; to: 0 0.6 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
+                           color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
+                    <a-plane position="0 0 0.016" width="0.48" height="0.68"
+                             src="#tex-messi" class="card-face"
+                             data-character="Messi" data-img="assets/char-messi.jpg"></a-plane>
+                    <a-plane position="0 0 -0.016" width="0.48" height="0.68"
+                             rotation="0 180 0" src="#tex-question"></a-plane>
+                </a-entity>
+            </a-entity>
+        </a-marker>
+
+        <!-- Marker 2: Einstein -->
+        <a-marker type="barcode" value="2">
+            <a-entity position="0 1.2 0" scale="2.5 2.5 2.5">
+                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
+                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
+
+                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
+                         material="color: #e91e63; emissive: #e91e63; emissiveIntensity: 0.3; opacity: 0.8; transparent: true"
+                         animation="property: material.emissiveIntensity; from: 0.3; to: 1.0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
+                         animation__scale="property: scale; from: 1 1 1; to: 1.08 1 1.08; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
+
+                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
+                       color="#333" metalness="0.3" roughness="0.5"></a-box>
+                <a-text position="0 0.16 0.011" value="Einstein" align="center"
+                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
+
+                <a-entity
+                    animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
+                    animation__hover="property: position; from: 0 0.5 0; to: 0 0.6 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
+                           color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
+                    <a-plane position="0 0 0.016" width="0.48" height="0.68"
+                             src="#tex-einstein" class="card-face"
+                             data-character="Einstein" data-img="assets/char-einstein.jpg"></a-plane>
+                    <a-plane position="0 0 -0.016" width="0.48" height="0.68"
+                             rotation="0 180 0" src="#tex-question"></a-plane>
+                </a-entity>
+            </a-entity>
+        </a-marker>
+
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        var overlay = document.getElementById("zoom-overlay");
+        var zoomImg = document.getElementById("zoom-img");
+        var zoomName = document.getElementById("zoom-name");
+        var visibleMarkers = {};
+
+        document.querySelectorAll("a-marker").forEach(function (marker) {
+            var face = marker.querySelector(".card-face");
+            if (!face) return;
+
+            marker.addEventListener("markerFound", function () {
+                visibleMarkers[marker.getAttribute("value")] = {
+                    name: face.dataset.character,
+                    img: face.dataset.img,
+                    time: Date.now()
+                };
+            });
+
+            marker.addEventListener("markerLost", function () {
+                delete visibleMarkers[marker.getAttribute("value")];
+            });
+        });
+
+        var tapLayer = document.getElementById("tap-layer");
+
+        tapLayer.addEventListener("click", function () {
+            var latest = null;
+            Object.keys(visibleMarkers).forEach(function (key) {
+                var m = visibleMarkers[key];
+                if (!latest || m.time > latest.time) latest = m;
+            });
+
+            if (latest) {
+                zoomImg.src = latest.img;
+                zoomName.textContent = latest.name;
+                overlay.classList.add("visible");
+                tapLayer.style.display = "none";
+            }
+        });
+
+        overlay.addEventListener("click", function () {
+            overlay.classList.remove("visible");
+            tapLayer.style.display = "block";
+        });
+    </script>
+</body>
+</html>

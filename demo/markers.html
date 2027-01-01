@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhoAmI — Print Markers</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .instructions {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            color: #555;
+        }
+
+        .markers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .marker-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .marker-card img {
+            width: 100%;
+            max-width: 200px;
+        }
+
+        .marker-card .label {
+            margin-top: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .print-btn {
+            display: block;
+            margin: 0 auto;
+            padding: 12px 32px;
+            background: #4CC3D9;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .print-btn:hover {
+            background: #3aa8bd;
+        }
+
+        @media print {
+            body { background: white; padding: 0; max-width: 100%; }
+            .instructions, .print-btn, h1 { display: none; }
+            .markers-grid {
+                gap: 20px;
+                padding: 20px;
+            }
+            .marker-card {
+                break-inside: avoid;
+                border: 2px dashed #ccc;
+                padding: 24px;
+            }
+            .marker-card img {
+                max-width: 180px;
+            }
+            .marker-card .label {
+                font-size: 18px;
+                margin-top: 12px;
+            }
+            .cut-hint {
+                display: block;
+                text-align: center;
+                color: #999;
+                font-size: 12px;
+                margin-bottom: 12px;
+            }
+        }
+
+        .cut-hint { display: none; }
+    </style>
+</head>
+<body>
+    <h1>WhoAmI — Barcode Markers</h1>
+
+    <div class="instructions">
+        <p>Print this page and cut out the markers along the dashed lines.
+           Each marker has a unique barcode ID that AR.js uses to identify players.</p>
+        <p>For best results: print on white paper, keep markers at least 5cm wide,
+           and ensure the black border is fully visible with no creases.</p>
+        <p>To test multi-marker detection, place all three markers on a table
+           and point the camera at them simultaneously.</p>
+    </div>
+
+    <span class="cut-hint">&#9986; Cut along dashed lines</span>
+
+    <div class="markers-grid">
+        <div class="marker-card">
+            <img src="markers/barcode-0.svg" alt="Barcode marker 0">
+            <div class="label">Player 0</div>
+        </div>
+        <div class="marker-card">
+            <img src="markers/barcode-1.svg" alt="Barcode marker 1">
+            <div class="label">Player 1</div>
+        </div>
+        <div class="marker-card">
+            <img src="markers/barcode-2.svg" alt="Barcode marker 2">
+            <div class="label">Player 2</div>
+        </div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">Print Markers</button>
+</body>
+</html>
