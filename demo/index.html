@@ -6,6 +6,106 @@
     <title>WhoAmI — AR Demo</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.4.2/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
+    <script>
+        AFRAME.registerComponent("marker-appear", {
+            init: function () {
+                var el = this.el;
+                var child = el.querySelector("[scale]");
+                if (!child) return;
+                var s = child.getAttribute("scale");
+                var to = s.x + " " + s.y + " " + s.z;
+                child.setAttribute("scale", "0 0 0");
+                child.object3D.traverse(function (obj) { if (obj.material) { obj.material.transparent = true; obj.material.opacity = 0; } });
+
+                el.addEventListener("markerFound", function () {
+                    child.removeAttribute("animation__appear");
+                    child.setAttribute("animation__appear", {
+                        property: "scale",
+                        from: "0 0 0",
+                        to: to,
+                        dur: 800,
+                        easing: "easeOutElastic"
+                    });
+                    child.object3D.traverse(function (obj) {
+                        if (obj.material) { obj.material.opacity = 1; }
+                    });
+                });
+
+                el.addEventListener("markerLost", function () {
+                    child.removeAttribute("animation__appear");
+                    var steps = 15;
+                    var step = 0;
+                    var sx = parseFloat(to.split(" ")[0]);
+                    function fadeOut() {
+                        step++;
+                        var t = step / steps;
+                        var sc = sx * (1 - t);
+                        var op = 1 - t;
+                        child.object3D.scale.set(sc, sc, sc);
+                        child.object3D.traverse(function (obj) {
+                            if (obj.material) { obj.material.opacity = op; }
+                        });
+                        if (step < steps) { requestAnimationFrame(fadeOut); }
+                    }
+                    fadeOut();
+                });
+            }
+        });
+
+        AFRAME.registerComponent("card-glow", {
+            schema: { color: { type: "string", default: "#6c63ff" } },
+            init: function () {
+                var canvas = document.createElement("canvas");
+                canvas.width = 256;
+                canvas.height = 256;
+                var ctx = canvas.getContext("2d");
+                var grad = ctx.createRadialGradient(128, 128, 40, 128, 128, 128);
+                grad.addColorStop(0, this.data.color);
+                grad.addColorStop(0.5, this.data.color + "66");
+                grad.addColorStop(1, this.data.color + "00");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 256, 256);
+
+                var tex = new THREE.CanvasTexture(canvas);
+                var mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.7, depthWrite: false });
+                var geom = new THREE.PlaneGeometry(0.9, 1.1);
+                var mesh = new THREE.Mesh(geom, mat);
+                this.el.object3D.add(mesh);
+                this.mesh = mesh;
+            },
+            tick: function (t) {
+                var s = 1 + 0.08 * Math.sin(t / 500);
+                this.mesh.scale.set(s, s, 1);
+                this.mesh.material.opacity = 0.5 + 0.2 * Math.sin(t / 700);
+            }
+        });
+
+        AFRAME.registerComponent("card-back-texture", {
+            schema: { name: { type: "string" }, color: { type: "string", default: "#6c63ff" } },
+            init: function () {
+                var canvas = document.createElement("canvas");
+                canvas.width = 480;
+                canvas.height = 680;
+                var ctx = canvas.getContext("2d");
+
+                ctx.fillStyle = "#1a1a2e";
+                ctx.fillRect(0, 0, 480, 680);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 72px Arial, Helvetica, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(this.data.name, 240, 320);
+
+                ctx.fillStyle = this.data.color;
+                ctx.font = "28px Arial, Helvetica, sans-serif";
+                ctx.fillText("Who Am I?", 240, 400);
+
+                var tex = new THREE.CanvasTexture(canvas);
+                this.el.getOrCreateObject3D("mesh").material = new THREE.MeshBasicMaterial({ map: tex });
+            }
+        });
+    </script>
     <style>
         body { margin: 0; overflow: hidden; }
 
@@ -46,7 +146,8 @@
             animation: spinY 4s linear infinite;
         }
 
-        .card-inner img {
+        .card-inner img,
+        .card-inner .card-back-div {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -57,8 +158,26 @@
             object-fit: cover;
         }
 
-        .card-inner .card-back {
+        .card-inner .card-back-div {
             transform: rotateY(180deg);
+            background: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .card-back-div .back-name {
+            color: #ffffff;
+            font-family: system-ui, sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .card-back-div .back-subtitle {
+            font-family: system-ui, sans-serif;
+            font-size: 14px;
         }
 
         #zoom-overlay .name {
@@ -77,6 +196,33 @@
             margin-top: 12px;
         }
 
+        .card-spinner {
+            position: relative;
+        }
+
+        .sparkle-ring {
+            position: absolute;
+            inset: -30px;
+            animation: orbitRing 6s linear infinite;
+            pointer-events: none;
+        }
+
+        .sparkle-ring .spark {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--card-color, #6c63ff);
+            box-shadow: 0 0 8px var(--card-color, #6c63ff), 0 0 16px var(--card-color, #6c63ff);
+            animation: twinkle 1.5s ease-in-out infinite alternate;
+        }
+
+        .card-inner img,
+        .card-inner .card-back-div {
+            box-shadow: 0 0 20px var(--card-color, #6c63ff), 0 0 40px color-mix(in srgb, var(--card-color, #6c63ff) 40%, transparent), 0 8px 32px rgba(0, 0, 0, 0.5);
+            animation: cardGlow 2s ease-in-out infinite alternate;
+        }
+
         @keyframes zoomIn {
             from { transform: scale(0.5); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
@@ -86,15 +232,34 @@
             from { transform: rotateY(0deg); }
             to { transform: rotateY(360deg); }
         }
+
+        @keyframes orbitRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes twinkle {
+            from { opacity: 0.3; transform: scale(0.6); }
+            to { opacity: 1; transform: scale(1.2); }
+        }
+
+        @keyframes cardGlow {
+            from { box-shadow: 0 0 15px var(--card-color, #6c63ff), 0 0 30px color-mix(in srgb, var(--card-color, #6c63ff) 30%, transparent), 0 8px 32px rgba(0, 0, 0, 0.5); }
+            to { box-shadow: 0 0 25px var(--card-color, #6c63ff), 0 0 50px color-mix(in srgb, var(--card-color, #6c63ff) 50%, transparent), 0 8px 32px rgba(0, 0, 0, 0.5); }
+        }
     </style>
 </head>
 <body>
     <div id="tap-layer"></div>
     <div id="zoom-overlay">
-        <div class="card-spinner">
+        <div class="card-spinner" id="card-spinner">
+            <div class="sparkle-ring" id="sparkle-ring"></div>
             <div class="card-inner">
                 <img id="zoom-img" src="" alt="">
-                <img class="card-back" src="assets/question.svg" alt="?">
+                <div class="card-back-div">
+                    <span class="back-name" id="zoom-back-name"></span>
+                    <span class="back-subtitle" id="zoom-back-subtitle">Who Am I?</span>
+                </div>
             </div>
         </div>
         <div id="zoom-name" class="name"></div>
@@ -108,98 +273,67 @@
         vr-mode-ui="enabled: false"
     >
         <a-assets>
-            <img id="tex-question" src="assets/question.svg">
             <img id="tex-totoro" src="assets/char-totoro.jpg">
             <img id="tex-messi" src="assets/char-messi.jpg">
             <img id="tex-einstein" src="assets/char-einstein.jpg">
         </a-assets>
 
         <!-- Marker 0: Totoro -->
-        <a-marker type="barcode" value="0">
-            <a-entity position="0 1.2 0" scale="2.5 2.5 2.5">
-                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
-                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
-
-                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
-                         material="color: #6c63ff; emissive: #6c63ff; emissiveIntensity: 0.3; opacity: 0.8; transparent: true"
-                         animation="property: material.emissiveIntensity; from: 0.3; to: 1.0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
-                         animation__scale="property: scale; from: 1 1 1; to: 1.08 1 1.08; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
-
-                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
-                       color="#333" metalness="0.3" roughness="0.5"></a-box>
-                <a-text position="0 0.16 0.011" value="Totoro" align="center"
-                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
-
+        <a-marker type="barcode" value="0" marker-appear>
+            <a-entity position="0 0 0" rotation="-90 0 0" scale="2.5 2.5 2.5">
                 <a-entity
                     animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
-                    animation__hover="property: position; from: 0 0.5 0; to: 0 0.6 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    animation__hover="property: position; from: 0 0 0; to: 0 0.05 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    <a-entity card-glow="color: #6c63ff"></a-entity>
                     <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
                            color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
                     <a-plane position="0 0 0.016" width="0.48" height="0.68"
                              src="#tex-totoro" class="card-face"
-                             data-character="Totoro" data-img="assets/char-totoro.jpg"></a-plane>
+                             data-character="Totoro" data-img="assets/char-totoro.jpg"
+                             data-color="#6c63ff"></a-plane>
                     <a-plane position="0 0 -0.016" width="0.48" height="0.68"
-                             rotation="0 180 0" src="#tex-question"></a-plane>
+                             rotation="0 180 0"
+                             card-back-texture="name: Totoro; color: #6c63ff"></a-plane>
                 </a-entity>
             </a-entity>
         </a-marker>
 
         <!-- Marker 1: Messi -->
-        <a-marker type="barcode" value="1">
-            <a-entity position="0 1.2 0" scale="2.5 2.5 2.5">
-                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
-                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
-
-                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
-                         material="color: #75aadb; emissive: #75aadb; emissiveIntensity: 0.3; opacity: 0.8; transparent: true"
-                         animation="property: material.emissiveIntensity; from: 0.3; to: 1.0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
-                         animation__scale="property: scale; from: 1 1 1; to: 1.08 1 1.08; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
-
-                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
-                       color="#333" metalness="0.3" roughness="0.5"></a-box>
-                <a-text position="0 0.16 0.011" value="Messi" align="center"
-                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
-
+        <a-marker type="barcode" value="1" marker-appear>
+            <a-entity position="0 0 0" rotation="-90 0 0" scale="2.5 2.5 2.5">
                 <a-entity
                     animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
-                    animation__hover="property: position; from: 0 0.5 0; to: 0 0.6 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    animation__hover="property: position; from: 0 0 0; to: 0 0.05 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    <a-entity card-glow="color: #75aadb"></a-entity>
                     <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
                            color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
                     <a-plane position="0 0 0.016" width="0.48" height="0.68"
                              src="#tex-messi" class="card-face"
-                             data-character="Messi" data-img="assets/char-messi.jpg"></a-plane>
+                             data-character="Messi" data-img="assets/char-messi.jpg"
+                             data-color="#75aadb"></a-plane>
                     <a-plane position="0 0 -0.016" width="0.48" height="0.68"
-                             rotation="0 180 0" src="#tex-question"></a-plane>
+                             rotation="0 180 0"
+                             card-back-texture="name: Messi; color: #75aadb"></a-plane>
                 </a-entity>
             </a-entity>
         </a-marker>
 
         <!-- Marker 2: Einstein -->
-        <a-marker type="barcode" value="2">
-            <a-entity position="0 1.2 0" scale="2.5 2.5 2.5">
-                <a-cylinder position="0 0.05 0" radius="0.3" height="0.1"
-                            color="#444" metalness="0.6" roughness="0.3"></a-cylinder>
-
-                <a-torus position="0 0.12 0" radius="0.32" radius-tubular="0.02"
-                         material="color: #e91e63; emissive: #e91e63; emissiveIntensity: 0.3; opacity: 0.8; transparent: true"
-                         animation="property: material.emissiveIntensity; from: 0.3; to: 1.0; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"
-                         animation__scale="property: scale; from: 1 1 1; to: 1.08 1 1.08; dur: 1500; dir: alternate; loop: true; easing: easeInOutSine"></a-torus>
-
-                <a-box position="0 0.16 0" width="0.5" height="0.08" depth="0.02"
-                       color="#333" metalness="0.3" roughness="0.5"></a-box>
-                <a-text position="0 0.16 0.011" value="Einstein" align="center"
-                        color="#ffffff" width="0.9" font="mozillavr"></a-text>
-
+        <a-marker type="barcode" value="2" marker-appear>
+            <a-entity position="0 0 0" rotation="-90 0 0" scale="2.5 2.5 2.5">
                 <a-entity
                     animation="property: rotation; to: 0 360 0; dur: 6000; loop: true; easing: linear"
-                    animation__hover="property: position; from: 0 0.5 0; to: 0 0.6 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    animation__hover="property: position; from: 0 0 0; to: 0 0.05 0; dur: 2000; dir: alternate; loop: true; easing: easeInOutSine">
+                    <a-entity card-glow="color: #e91e63"></a-entity>
                     <a-box position="0 0 0" width="0.5" height="0.7" depth="0.03"
                            color="#ffffff" metalness="0.1" roughness="0.5"></a-box>
                     <a-plane position="0 0 0.016" width="0.48" height="0.68"
                              src="#tex-einstein" class="card-face"
-                             data-character="Einstein" data-img="assets/char-einstein.jpg"></a-plane>
+                             data-character="Einstein" data-img="assets/char-einstein.jpg"
+                             data-color="#e91e63"></a-plane>
                     <a-plane position="0 0 -0.016" width="0.48" height="0.68"
-                             rotation="0 180 0" src="#tex-question"></a-plane>
+                             rotation="0 180 0"
+                             card-back-texture="name: Einstein; color: #e91e63"></a-plane>
                 </a-entity>
             </a-entity>
         </a-marker>
@@ -211,6 +345,8 @@
         var overlay = document.getElementById("zoom-overlay");
         var zoomImg = document.getElementById("zoom-img");
         var zoomName = document.getElementById("zoom-name");
+        var zoomBackName = document.getElementById("zoom-back-name");
+        var zoomBackSubtitle = document.getElementById("zoom-back-subtitle");
         var visibleMarkers = {};
 
         document.querySelectorAll("a-marker").forEach(function (marker) {
@@ -221,6 +357,7 @@
                 visibleMarkers[marker.getAttribute("value")] = {
                     name: face.dataset.character,
                     img: face.dataset.img,
+                    color: face.dataset.color || "#6c63ff",
                     time: Date.now()
                 };
             });
@@ -242,6 +379,27 @@
             if (latest) {
                 zoomImg.src = latest.img;
                 zoomName.textContent = latest.name;
+                zoomBackName.textContent = latest.name;
+                zoomBackSubtitle.style.color = latest.color;
+
+                var spinner = document.getElementById("card-spinner");
+                spinner.style.setProperty("--card-color", latest.color);
+
+                var ring = document.getElementById("sparkle-ring");
+                ring.innerHTML = "";
+                for (var i = 0; i < 10; i++) {
+                    var spark = document.createElement("span");
+                    spark.className = "spark";
+                    var angle = (i / 10) * 360;
+                    var rad = angle * Math.PI / 180;
+                    var rx = 50 + 48 * Math.cos(rad);
+                    var ry = 50 + 48 * Math.sin(rad);
+                    spark.style.left = rx + "%";
+                    spark.style.top = ry + "%";
+                    spark.style.animationDelay = (i * 0.15) + "s";
+                    ring.appendChild(spark);
+                }
+
                 overlay.classList.add("visible");
                 tapLayer.style.display = "none";
             }
