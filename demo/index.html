@@ -7,40 +7,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.4.2/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
     <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            font-family: system-ui, sans-serif;
-        }
-
-        #info-overlay {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.7);
-            color: white;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-size: 14px;
-            z-index: 10;
-            text-align: center;
-            pointer-events: none;
-        }
+        body { margin: 0; overflow: hidden; }
     </style>
 </head>
 <body>
-    <div id="info-overlay">Point your camera at a barcode marker (0, 1, or 2)</div>
-
     <a-scene
         embedded
         arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3_HAMMING63;"
         renderer="logarithmicDepthBuffer: true;"
         vr-mode-ui="enabled: false"
-        gesture-detector
     >
         <a-marker type="barcode" value="0">
-            <a-box position="0 0.5 0" color="#4CC3D9" scale="1 1 1"
+            <a-box position="0 0.5 0" color="#4CC3D9"
                    animation="property: rotation; to: 0 360 0; loop: true; dur: 4000; easing: linear">
             </a-box>
         </a-marker>
@@ -59,15 +37,5 @@
 
         <a-entity camera></a-entity>
     </a-scene>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            var overlay = document.getElementById("info-overlay");
-            setTimeout(function () {
-                overlay.style.transition = "opacity 1s";
-                overlay.style.opacity = "0";
-            }, 5000);
-        });
-    </script>
 </body>
 </html>
