@@ -43,9 +43,9 @@ browsers before investing in the full project structure.
 - [x] Glow ring (torus primitive)
 
 ### 0.3 Animations
-- [ ] Smooth Y-axis rotation
-- [ ] Hover effect (gentle up/down oscillation)
-- [ ] Glow pulse animation
+- [x] Smooth Y-axis rotation
+- [x] Hover effect (gentle up/down oscillation)
+- [x] Glow pulse animation
 
 ### 0.4 Multi-marker test
 - [ ] 2-3 different barcode markers, each showing a different character
