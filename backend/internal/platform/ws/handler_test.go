@@ -53,7 +53,6 @@ func TestJoinRoom(t *testing.T) {
 		Type:       "join_room",
 		RoomCode:   room.Code,
 		PlayerName: "Alice",
-		MarkerID:   1,
 	})
 
 	var resp outgoingMessage
@@ -90,7 +89,6 @@ func TestJoinRoomBroadcast(t *testing.T) {
 		Type:       "join_room",
 		RoomCode:   room.Code,
 		PlayerName: "Alice",
-		MarkerID:   1,
 	})
 
 	var resp1 outgoingMessage
@@ -100,10 +98,8 @@ func TestJoinRoomBroadcast(t *testing.T) {
 		Type:       "join_room",
 		RoomCode:   room.Code,
 		PlayerName: "Bob",
-		MarkerID:   2,
 	})
 
-	// conn1 should receive broadcast with 2 players
 	var broadcast outgoingMessage
 	if err := wsjson.Read(ctx, conn1, &broadcast); err != nil {
 		t.Fatalf("read broadcast: %v", err)
@@ -112,7 +108,6 @@ func TestJoinRoomBroadcast(t *testing.T) {
 		t.Errorf("broadcast players = %d, want 2", len(broadcast.Players))
 	}
 
-	// conn2 should also receive the player list
 	var resp2 outgoingMessage
 	if err := wsjson.Read(ctx, conn2, &resp2); err != nil {
 		t.Fatalf("read conn2: %v", err)
@@ -136,7 +131,6 @@ func TestJoinRoomError(t *testing.T) {
 		Type:       "join_room",
 		RoomCode:   "NOCODE",
 		PlayerName: "Alice",
-		MarkerID:   1,
 	})
 
 	var resp outgoingMessage

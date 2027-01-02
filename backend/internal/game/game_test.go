@@ -35,84 +35,70 @@ func newLobbyRoomWithPlayer() *Room {
 
 func TestAddPlayer(t *testing.T) {
 	tests := []struct {
-		name     string
-		room     func() *Room
-		player   string
-		marker   int
-		wantErr  error
+		name       string
+		room       func() *Room
+		player     string
+		wantErr    error
+		wantMarker int
 	}{
 		{
-			name:   "valid join empty room",
-			room:   newLobbyRoom,
-			player: "Alice",
-			marker: 1,
+			name:       "first player gets marker 1",
+			room:       newLobbyRoom,
+			player:     "Alice",
+			wantMarker: 1,
 		},
 		{
-			name:   "valid join with existing player",
-			room:   newLobbyRoomWithPlayer,
-			player: "Alice",
-			marker: 2,
+			name:       "second player gets marker 2",
+			room:       newLobbyRoomWithPlayer,
+			player:     "Alice",
+			wantMarker: 2,
 		},
 		{
 			name:    "room not in lobby",
 			room:    func() *Room { r := newLobbyRoom(); r.State = StatePlaying; return r },
 			player:  "Alice",
-			marker:  2,
 			wantErr: ErrRoomNotInLobby,
 		},
 		{
 			name:    "empty name",
 			room:    newLobbyRoom,
 			player:  "",
-			marker:  2,
 			wantErr: ErrEmptyName,
-		},
-		{
-			name:    "marker too low",
-			room:    newLobbyRoom,
-			player:  "Alice",
-			marker:  0,
-			wantErr: ErrInvalidMarker,
-		},
-		{
-			name:    "marker too high",
-			room:    newLobbyRoom,
-			player:  "Alice",
-			marker:  9,
-			wantErr: ErrInvalidMarker,
-		},
-		{
-			name:    "marker taken",
-			room:    newLobbyRoomWithPlayer,
-			player:  "Alice",
-			marker:  1,
-			wantErr: ErrMarkerTaken,
 		},
 		{
 			name:    "name taken",
 			room:    newLobbyRoomWithPlayer,
 			player:  "Host",
-			marker:  2,
 			wantErr: ErrPlayerNameTaken,
+		},
+		{
+			name: "room full",
+			room: func() *Room {
+				r := newLobbyRoom()
+				for i := range MaxMarkerID {
+					r.Players = append(r.Players, Player{Name: string(rune('A' + i)), MarkerID: i + 1})
+				}
+				return r
+			},
+			player:  "Overflow",
+			wantErr: ErrRoomFull,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			room := tt.room()
-			err := room.AddPlayer(tt.player, tt.marker)
+			err := room.AddPlayer(tt.player)
 			if err != tt.wantErr {
 				t.Errorf("AddPlayer() error = %v, want %v", err, tt.wantErr)
 			}
 			if tt.wantErr == nil {
-				found := false
-				for _, p := range room.Players {
-					if p.Name == tt.player && p.MarkerID == tt.marker {
-						found = true
-					}
+				last := room.Players[len(room.Players)-1]
+				if last.Name != tt.player {
+					t.Errorf("last player name = %q, want %q", last.Name, tt.player)
 				}
-				if !found {
-					t.Errorf("player %q with marker %d not found in %v", tt.player, tt.marker, room.Players)
+				if last.MarkerID != tt.wantMarker {
+					t.Errorf("assigned marker = %d, want %d", last.MarkerID, tt.wantMarker)
 				}
 			}
 		})

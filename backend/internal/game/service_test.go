@@ -98,29 +98,19 @@ func TestJoinRoom(t *testing.T) {
 	tests := []struct {
 		name    string
 		player  string
-		marker  int
 		wantErr error
 	}{
 		{
 			name:   "host joins",
 			player: "Alice",
-			marker: 1,
 		},
 		{
 			name:   "second player joins",
 			player: "Bob",
-			marker: 2,
-		},
-		{
-			name:    "invalid marker",
-			player:  "Bob",
-			marker:  0,
-			wantErr: ErrInvalidMarker,
 		},
 		{
 			name:    "room not found",
 			player:  "Bob",
-			marker:  2,
 			wantErr: ErrRoomNotFound,
 		},
 	}
@@ -135,7 +125,7 @@ func TestJoinRoom(t *testing.T) {
 				code = "NOCODE"
 			}
 
-			joined, err := svc.JoinRoom(code, tt.player, tt.marker)
+			joined, err := svc.JoinRoom(code, tt.player)
 			if err != tt.wantErr {
 				t.Fatalf("err = %v, want %v", err, tt.wantErr)
 			}
