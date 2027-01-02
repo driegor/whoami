@@ -95,10 +95,10 @@ browsers before investing in the full project structure.
 - [x] Room code is short and shareable (e.g., 6 alphanumeric characters)
 
 ### 2.2 Join room
-- [ ] WebSocket endpoint for joining a room by code
-- [ ] Player provides: name and marker number (1-8)
-- [ ] Server validates: room exists, marker not taken, room in lobby state
-- [ ] Broadcast updated player list to all connected clients
+- [x] WebSocket endpoint for joining a room by code
+- [x] Player provides: name and marker number (1-8)
+- [x] Server validates: room exists, marker not taken, room in lobby state
+- [x] Broadcast updated player list to all connected clients
 
 ### 2.3 Lobby UI
 - [ ] Home page: create room or enter join code
