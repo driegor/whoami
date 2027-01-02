@@ -16,7 +16,13 @@ build/
 
 # Go
 bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
 
 # Environment
 .env
 .env.local
+.env.*.local
