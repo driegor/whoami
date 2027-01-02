@@ -43,23 +43,17 @@ through augmented reality — but never their own.
 
 ## Characters
 
-Characters are organized by difficulty category:
+For the MVP, all characters belong to a single **demo** category — a
+mixed set of well-known figures. Thematic categories (movies, sports,
+cartoons, history, etc.) will be added in a later phase.
 
-- **Easy**: Well-known figures that most people (including children)
-  recognize — cartoon characters, superheroes, famous athletes.
-- **Medium**: Popular figures that require some cultural knowledge —
-  actors, musicians, historical figures.
-- **Hard**: Niche or less obvious characters — fictional characters
-  from specific genres, lesser-known historical figures.
-
-The host selects the difficulty when creating a room. Characters are
-hardcoded in the backend for the MVP.
+Characters are hardcoded in the backend for the MVP.
 
 ## Target audience
 
 - Families with children (Magic Crystal mode)
 - Groups of friends at parties or gatherings
-- Ages 6+ (Easy category with Magic Crystal mode) to adult (Hard category)
+- All ages
 
 ## 3D Card Design
 

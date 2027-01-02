@@ -1,16 +1,14 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
-)
 
-func healthHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-}
+	gamehttp "github.com/driegor/whoami/backend/internal/platform/http"
+	"github.com/driegor/whoami/backend/internal/platform/memory"
+	"github.com/driegor/whoami/backend/internal/game"
+)
 
 func main() {
 	addr := os.Getenv("PORT")
@@ -20,8 +18,13 @@ func main() {
 		addr = ":" + addr
 	}
 
-	http.HandleFunc("GET /health", healthHandler)
+	roomStore := memory.NewRoomStore()
+	gameSvc := game.NewService(roomStore)
+	handler := gamehttp.NewHandler(gameSvc)
+
+	mux := http.NewServeMux()
+	handler.Register(mux)
 
 	log.Printf("backend listening on %s", addr)
-	log.Fatal(http.ListenAndServe(addr, nil))
+	log.Fatal(http.ListenAndServe(addr, mux))
 }
