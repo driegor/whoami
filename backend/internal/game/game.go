@@ -17,9 +17,7 @@ const (
 type Category string
 
 const (
-	CategoryEasy   Category = "easy"
-	CategoryMedium Category = "medium"
-	CategoryHard   Category = "hard"
+	CategoryDemo Category = "demo"
 )
 
 type Player struct {
@@ -28,11 +26,11 @@ type Player struct {
 }
 
 type Room struct {
-	Code      string   `json:"code"`
-	Host      string   `json:"host"`
-	Category  Category `json:"category"`
-	State     State    `json:"state"`
-	Players   []Player `json:"players"`
+	Code      string    `json:"code"`
+	Host      string    `json:"host"`
+	Category  Category  `json:"category"`
+	State     State     `json:"state"`
+	Players   []Player  `json:"players"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
@@ -41,7 +39,7 @@ const codeChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 func GenerateCode() string {
 	b := make([]byte, codeLength)
-	for i := range b {
+	for i := range codeLength {
 		n, _ := rand.Int(rand.Reader, big.NewInt(int64(len(codeChars))))
 		b[i] = codeChars[n.Int64()]
 	}
@@ -49,5 +47,5 @@ func GenerateCode() string {
 }
 
 func ValidCategory(c Category) bool {
-	return c == CategoryEasy || c == CategoryMedium || c == CategoryHard
+	return c == CategoryDemo
 }

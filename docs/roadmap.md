@@ -91,7 +91,7 @@ browsers before investing in the full project structure.
 
 ### 2.1 Create room
 - [x] POST endpoint to create a room with a unique code
-- [x] Room stores: code, host player, difficulty category, state
+- [x] Room stores: code, host player, category (demo for MVP), state
 - [x] Room code is short and shareable (e.g., 6 alphanumeric characters)
 
 ### 2.2 Join room
@@ -117,13 +117,13 @@ browsers before investing in the full project structure.
 # Phase 3 — Character Assignment
 
 ### 3.1 Character list
-- [ ] Hardcoded character data: name, image URL, category (easy/medium/hard)
-- [ ] At least 10 characters per category (30 total minimum)
+- [ ] Hardcoded character data: name, image URL, category (demo for MVP)
+- [ ] At least 20 characters in the demo category
 - [ ] Character images as static assets in the frontend
 
 ### 3.2 Assignment logic
 - [ ] When game starts, randomly select N characters (N = number of players)
-  from the chosen difficulty category
+  from the chosen category
 - [ ] Assign one character to each marker
 - [ ] Store full assignment on the server
 

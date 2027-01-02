@@ -44,12 +44,12 @@ func TestCreateRoom(t *testing.T) {
 	}{
 		{
 			name:       "valid request",
-			body:       `{"host_name":"Alice","category":"easy"}`,
+			body:       `{"host_name":"Alice","category":"demo"}`,
 			wantStatus: http.StatusCreated,
 		},
 		{
 			name:       "missing host name",
-			body:       `{"category":"easy"}`,
+			body:       `{"category":"demo"}`,
 			wantStatus: http.StatusBadRequest,
 		},
 		{
@@ -84,7 +84,7 @@ func TestGetRoom(t *testing.T) {
 	_, mux := setupHandler()
 
 	// Create a room first
-	createReq := httptest.NewRequest(http.MethodPost, "/rooms", strings.NewReader(`{"host_name":"Alice","category":"easy"}`))
+	createReq := httptest.NewRequest(http.MethodPost, "/rooms", strings.NewReader(`{"host_name":"Alice","category":"demo"}`))
 	createReq.Header.Set("Content-Type", "application/json")
 	createRec := httptest.NewRecorder()
 	mux.ServeHTTP(createRec, createReq)

@@ -33,7 +33,7 @@ func TestCreateRoom(t *testing.T) {
 		{
 			name:     "valid room",
 			host:     "Alice",
-			category: CategoryEasy,
+			category: CategoryDemo,
 			wantErr:  nil,
 		},
 		{
@@ -78,7 +78,7 @@ func TestCreateRoom(t *testing.T) {
 
 func TestGetRoom(t *testing.T) {
 	svc := NewService(newMockRepo())
-	room, _ := svc.CreateRoom("Alice", CategoryEasy)
+	room, _ := svc.CreateRoom("Alice", CategoryDemo)
 
 	found, err := svc.GetRoom(room.Code)
 	if err != nil {

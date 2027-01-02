@@ -103,8 +103,8 @@ field tells the client which marker to skip.
 
 ### Game room lifecycle
 
-1. **Created** — A room is created with a unique code. Host selects
-   difficulty category.
+1. **Created** — A room is created with a unique code and the demo
+   category (thematic categories will be added later).
 2. **Lobby** — Players join and register their name + marker number.
 3. **Playing** — Host starts the game. Characters are assigned randomly.
    The server holds the full assignment; each client receives only the

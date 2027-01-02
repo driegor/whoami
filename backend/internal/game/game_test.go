@@ -9,7 +9,7 @@ func TestGenerateCode(t *testing.T) {
 	}
 
 	codes := make(map[string]bool)
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		c := GenerateCode()
 		if codes[c] {
 			t.Errorf("duplicate code generated: %s", c)
@@ -23,9 +23,7 @@ func TestValidCategory(t *testing.T) {
 		cat  Category
 		want bool
 	}{
-		{CategoryEasy, true},
-		{CategoryMedium, true},
-		{CategoryHard, true},
+		{CategoryDemo, true},
 		{"invalid", false},
 		{"", false},
 	}
