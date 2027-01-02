@@ -67,14 +67,14 @@ browsers before investing in the full project structure.
 # Phase 1 — Project Bootstrap
 
 ### 1.1 Monorepo structure
-- [ ] Root project with `frontend/` and `backend/` directories
-- [ ] Root `.gitignore`
-- [ ] Move Phase 0 demo into `demo/` directory for reference
+- [x] Root project with `frontend/` and `backend/` directories
+- [x] Root `.gitignore`
+- [x] Move Phase 0 demo into `demo/` directory for reference
 
 ### 1.2 Go backend skeleton
-- [ ] Go module initialization (`go mod init`)
-- [ ] Basic HTTP server with health endpoint
-- [ ] Project directory structure (`internal/game/`, `internal/character/`, `internal/ws/`)
+- [x] Go module initialization (`go mod init`)
+- [x] Basic HTTP server with health endpoint
+- [x] Project directory structure (`internal/game/`, `internal/character/`, `internal/ws/`)
 
 ### 1.3 React frontend skeleton
 - [ ] Vite + React project setup
