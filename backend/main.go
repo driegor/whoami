@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/driegor/whoami/backend/internal/game"
 	gamehttp "github.com/driegor/whoami/backend/internal/platform/http"
@@ -27,6 +28,15 @@ func main() {
 	mux := http.NewServeMux()
 	httpHandler.Register(mux)
 	wsHandler.Register(mux)
+
+	go func() {
+		for {
+			time.Sleep(5 * time.Minute)
+			if n := gameSvc.CleanupInactive(30 * time.Minute); n > 0 {
+				log.Printf("cleaned up %d inactive rooms", n)
+			}
+		}
+	}()
 
 	log.Printf("backend listening on %s", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))

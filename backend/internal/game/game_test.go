@@ -105,6 +105,60 @@ func TestAddPlayer(t *testing.T) {
 	}
 }
 
+func TestStartGame(t *testing.T) {
+	room := newLobbyRoom()
+	room.Host = "Alice"
+	room.AddPlayer("Alice")
+	room.AddPlayer("Bob")
+
+	if err := room.StartGame("Bob"); err != ErrNotHost {
+		t.Errorf("non-host start: err = %v, want %v", err, ErrNotHost)
+	}
+
+	if err := room.StartGame("Alice"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if room.State != StatePlaying {
+		t.Errorf("state = %q, want %q", room.State, StatePlaying)
+	}
+
+	if err := room.StartGame("Alice"); err != ErrRoomNotInLobby {
+		t.Errorf("double start: err = %v, want %v", err, ErrRoomNotInLobby)
+	}
+}
+
+func TestStartGameNotEnoughPlayers(t *testing.T) {
+	room := newLobbyRoom()
+	room.Host = "Alice"
+	room.AddPlayer("Alice")
+
+	if err := room.StartGame("Alice"); err != ErrNotEnoughPlayers {
+		t.Errorf("err = %v, want %v", err, ErrNotEnoughPlayers)
+	}
+}
+
+func TestRemovePlayer(t *testing.T) {
+	room := newLobbyRoom()
+	room.AddPlayer("Alice")
+	room.AddPlayer("Bob")
+	room.AddPlayer("Charlie")
+
+	room.RemovePlayer("Bob")
+	if len(room.Players) != 2 {
+		t.Fatalf("player count = %d, want 2", len(room.Players))
+	}
+	for _, p := range room.Players {
+		if p.Name == "Bob" {
+			t.Error("Bob should have been removed")
+		}
+	}
+
+	room.RemovePlayer("Nobody")
+	if len(room.Players) != 2 {
+		t.Error("removing non-existent player should be no-op")
+	}
+}
+
 func TestValidCategory(t *testing.T) {
 	tests := []struct {
 		cat  Category
