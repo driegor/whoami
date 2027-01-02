@@ -46,6 +46,33 @@ func GenerateCode() string {
 	return string(b)
 }
 
+const (
+	MinMarkerID = 1
+	MaxMarkerID = 8
+)
+
 func ValidCategory(c Category) bool {
 	return c == CategoryDemo
+}
+
+func (r *Room) AddPlayer(name string, markerID int) error {
+	if r.State != StateLobby {
+		return ErrRoomNotInLobby
+	}
+	if name == "" {
+		return ErrEmptyName
+	}
+	if markerID < MinMarkerID || markerID > MaxMarkerID {
+		return ErrInvalidMarker
+	}
+	for _, p := range r.Players {
+		if p.MarkerID == markerID {
+			return ErrMarkerTaken
+		}
+		if p.Name == name {
+			return ErrPlayerNameTaken
+		}
+	}
+	r.Players = append(r.Players, Player{Name: name, MarkerID: markerID})
+	return nil
 }
