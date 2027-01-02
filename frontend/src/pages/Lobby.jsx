@@ -1,11 +1,74 @@
-import { Link } from 'react-router-dom'
+import { useState, useEffect, useCallback } from 'react'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import useWebSocket from '../hooks/useWebSocket'
 
 export default function Lobby() {
+  const { roomCode } = useParams()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { name, isHost } = location.state || {}
+
+  const [copied, setCopied] = useState(false)
+  const { connect, joinRoom, players, error, connected } = useWebSocket()
+
+  useEffect(() => {
+    if (!name) {
+      navigate('/')
+      return
+    }
+    connect()
+  }, [name, navigate, connect])
+
+  useEffect(() => {
+    if (connected) {
+      joinRoom(roomCode, name)
+    }
+  }, [connected, joinRoom, roomCode, name])
+
+  const joinLink = `${window.location.origin}/join/${roomCode}`
+
+  const copyLink = useCallback(() => {
+    navigator.clipboard.writeText(joinLink)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }, [joinLink])
+
+  if (!name) return null
+
   return (
     <div className="page">
-      <h1>Lobby</h1>
-      <p>Waiting for players...</p>
-      <Link to="/ar" className="btn">Start Game</Link>
+      <div className="room-header">
+        <p className="room-label">Room Code</p>
+        <h2 className="room-code glow-text">{roomCode}</h2>
+        <button onClick={copyLink} className="btn-link">
+          {copied ? 'Copied!' : 'Copy invite link'}
+        </button>
+        {isHost && <span className="badge">Host</span>}
+      </div>
+
+      {error && <div className="error-msg">{error}</div>}
+
+      <div className="card">
+        <p className="card-title">Players</p>
+        {players.length === 0 ? (
+          <p className="waiting">Connecting...</p>
+        ) : (
+          <ul className="player-list">
+            {players.map((p) => (
+              <li key={p.marker_id} className="player-item">
+                <span className="player-marker">{p.marker_id}</span>
+                <span className="player-name">{p.name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {isHost && (
+          <button className="btn btn-glow" disabled={players.length < 2}>
+            Start Game
+          </button>
+        )}
+      </div>
     </div>
   )
 }

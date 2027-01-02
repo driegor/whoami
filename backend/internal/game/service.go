@@ -9,10 +9,9 @@ var (
 	ErrInvalidCategory = errors.New("invalid category")
 	ErrRoomNotFound    = errors.New("room not found")
 	ErrRoomNotInLobby  = errors.New("room is not in lobby state")
-	ErrMarkerTaken     = errors.New("marker already taken")
-	ErrInvalidMarker   = errors.New("invalid marker id")
 	ErrEmptyName       = errors.New("player name is required")
 	ErrPlayerNameTaken = errors.New("player name already taken")
+	ErrRoomFull        = errors.New("room is full")
 )
 
 type Service struct {
@@ -44,13 +43,13 @@ func (s *Service) CreateRoom(hostName string, category Category) (*Room, error) 
 	return room, nil
 }
 
-func (s *Service) JoinRoom(code string, playerName string, markerID int) (*Room, error) {
+func (s *Service) JoinRoom(code string, playerName string) (*Room, error) {
 	room, err := s.rooms.FindByCode(code)
 	if err != nil {
 		return nil, err
 	}
 
-	if err := room.AddPlayer(playerName, markerID); err != nil {
+	if err := room.AddPlayer(playerName); err != nil {
 		return nil, err
 	}
 

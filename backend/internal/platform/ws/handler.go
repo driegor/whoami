@@ -32,7 +32,6 @@ type incomingMessage struct {
 	Type       string `json:"type"`
 	RoomCode   string `json:"room_code"`
 	PlayerName string `json:"player_name"`
-	MarkerID   int    `json:"marker_id"`
 }
 
 type outgoingMessage struct {
@@ -70,7 +69,7 @@ func (h *Handler) HandleWS(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) handleJoin(ctx context.Context, conn *websocket.Conn, msg incomingMessage) {
-	room, err := h.game.JoinRoom(msg.RoomCode, msg.PlayerName, msg.MarkerID)
+	room, err := h.game.JoinRoom(msg.RoomCode, msg.PlayerName)
 	if err != nil {
 		writeWSError(ctx, conn, err.Error())
 		return

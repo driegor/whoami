@@ -101,10 +101,10 @@ browsers before investing in the full project structure.
 - [x] Broadcast updated player list to all connected clients
 
 ### 2.3 Lobby UI
-- [ ] Home page: create room or enter join code
-- [ ] Lobby page: list of connected players with their marker numbers
-- [ ] Host can see a "Start Game" button
-- [ ] Shareable room link or code display
+- [x] Home page: create room or enter join code
+- [x] Lobby page: list of connected players with their marker numbers
+- [x] Host can see a "Start Game" button
+- [x] Shareable room link or code display
 
 ### 2.4 Room lifecycle
 - [ ] Room states: lobby → playing → finished

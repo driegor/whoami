@@ -55,24 +55,22 @@ func ValidCategory(c Category) bool {
 	return c == CategoryDemo
 }
 
-func (r *Room) AddPlayer(name string, markerID int) error {
+func (r *Room) AddPlayer(name string) error {
 	if r.State != StateLobby {
 		return ErrRoomNotInLobby
 	}
 	if name == "" {
 		return ErrEmptyName
 	}
-	if markerID < MinMarkerID || markerID > MaxMarkerID {
-		return ErrInvalidMarker
+	if len(r.Players) >= MaxMarkerID {
+		return ErrRoomFull
 	}
 	for _, p := range r.Players {
-		if p.MarkerID == markerID {
-			return ErrMarkerTaken
-		}
 		if p.Name == name {
 			return ErrPlayerNameTaken
 		}
 	}
+	markerID := len(r.Players) + 1
 	r.Players = append(r.Players, Player{Name: name, MarkerID: markerID})
 	return nil
 }
