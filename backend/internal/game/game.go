@@ -74,3 +74,26 @@ func (r *Room) AddPlayer(name string) error {
 	r.Players = append(r.Players, Player{Name: name, MarkerID: markerID})
 	return nil
 }
+
+func (r *Room) RemovePlayer(name string) {
+	for i, p := range r.Players {
+		if p.Name == name {
+			r.Players = append(r.Players[:i], r.Players[i+1:]...)
+			return
+		}
+	}
+}
+
+func (r *Room) StartGame(hostName string) error {
+	if r.State != StateLobby {
+		return ErrRoomNotInLobby
+	}
+	if r.Host != hostName {
+		return ErrNotHost
+	}
+	if len(r.Players) < 2 {
+		return ErrNotEnoughPlayers
+	}
+	r.State = StatePlaying
+	return nil
+}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 export default function useWebSocket() {
   const wsRef = useRef(null)
   const [players, setPlayers] = useState([])
+  const [gameState, setGameState] = useState(null)
   const [error, setError] = useState(null)
   const [connected, setConnected] = useState(false)
 
@@ -20,6 +21,10 @@ export default function useWebSocket() {
       switch (msg.type) {
         case 'player_list':
           setPlayers(msg.players)
+          break
+        case 'game_started':
+          setPlayers(msg.players)
+          setGameState(msg.state)
           break
         case 'error':
           setError(msg.message)
@@ -44,6 +49,15 @@ export default function useWebSocket() {
     }
   }, [])
 
+  const startGame = useCallback((roomCode) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({
+        type: 'start_game',
+        room_code: roomCode,
+      }))
+    }
+  }, [])
+
   const disconnect = useCallback(() => {
     wsRef.current?.close()
   }, [])
@@ -52,5 +66,5 @@ export default function useWebSocket() {
     return () => wsRef.current?.close()
   }, [])
 
-  return { connect, joinRoom, disconnect, players, error, connected }
+  return { connect, joinRoom, startGame, disconnect, players, gameState, error, connected }
 }

@@ -107,10 +107,10 @@ browsers before investing in the full project structure.
 - [x] Shareable room link or code display
 
 ### 2.4 Room lifecycle
-- [ ] Room states: lobby → playing → finished
-- [ ] Host can start the game (transitions lobby → playing)
-- [ ] Disconnection handling: player temporarily removed, can rejoin
-- [ ] Room cleanup: auto-delete after inactivity timeout
+- [x] Room states: lobby → playing → finished
+- [x] Host can start the game (transitions lobby → playing)
+- [x] Disconnection handling: player removed on WS close, can rejoin
+- [x] Room cleanup: auto-delete after 30 min inactivity
 
 ---
 

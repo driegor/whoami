@@ -1,6 +1,9 @@
 package game
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 type mockRepo struct {
 	rooms map[string]*Room
@@ -21,6 +24,21 @@ func (m *mockRepo) FindByCode(code string) (*Room, error) {
 		return nil, ErrRoomNotFound
 	}
 	return room, nil
+}
+
+func (m *mockRepo) Delete(code string) error {
+	delete(m.rooms, code)
+	return nil
+}
+
+func (m *mockRepo) FindInactiveSince(t time.Time) []*Room {
+	var result []*Room
+	for _, room := range m.rooms {
+		if room.CreatedAt.Before(t) {
+			result = append(result, room)
+		}
+	}
+	return result
 }
 
 func TestCreateRoom(t *testing.T) {
@@ -136,5 +154,66 @@ func TestJoinRoom(t *testing.T) {
 				t.Errorf("player count = %d, want 1", len(joined.Players))
 			}
 		})
+	}
+}
+
+func TestServiceStartGame(t *testing.T) {
+	svc := NewService(newMockRepo())
+	room, _ := svc.CreateRoom("Alice", CategoryDemo)
+	svc.JoinRoom(room.Code, "Alice")
+	svc.JoinRoom(room.Code, "Bob")
+
+	started, err := svc.StartGame(room.Code, "Alice")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if started.State != StatePlaying {
+		t.Errorf("state = %q, want %q", started.State, StatePlaying)
+	}
+
+	_, err = svc.StartGame(room.Code, "Alice")
+	if err != ErrRoomNotInLobby {
+		t.Errorf("err = %v, want %v", err, ErrRoomNotInLobby)
+	}
+}
+
+func TestServiceStartGameNotHost(t *testing.T) {
+	svc := NewService(newMockRepo())
+	room, _ := svc.CreateRoom("Alice", CategoryDemo)
+	svc.JoinRoom(room.Code, "Alice")
+	svc.JoinRoom(room.Code, "Bob")
+
+	_, err := svc.StartGame(room.Code, "Bob")
+	if err != ErrNotHost {
+		t.Errorf("err = %v, want %v", err, ErrNotHost)
+	}
+}
+
+func TestServiceStartGameNotEnoughPlayers(t *testing.T) {
+	svc := NewService(newMockRepo())
+	room, _ := svc.CreateRoom("Alice", CategoryDemo)
+	svc.JoinRoom(room.Code, "Alice")
+
+	_, err := svc.StartGame(room.Code, "Alice")
+	if err != ErrNotEnoughPlayers {
+		t.Errorf("err = %v, want %v", err, ErrNotEnoughPlayers)
+	}
+}
+
+func TestServiceRemovePlayer(t *testing.T) {
+	svc := NewService(newMockRepo())
+	room, _ := svc.CreateRoom("Alice", CategoryDemo)
+	svc.JoinRoom(room.Code, "Alice")
+	svc.JoinRoom(room.Code, "Bob")
+
+	updated, err := svc.RemovePlayer(room.Code, "Bob")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(updated.Players) != 1 {
+		t.Errorf("player count = %d, want 1", len(updated.Players))
+	}
+	if updated.Players[0].Name != "Alice" {
+		t.Errorf("remaining player = %q, want Alice", updated.Players[0].Name)
 	}
 }
