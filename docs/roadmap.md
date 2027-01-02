@@ -82,8 +82,8 @@ browsers before investing in the full project structure.
 - [x] Dev server running
 
 ### 1.4 Development environment
-- [ ] Scripts for running frontend and backend concurrently
-- [ ] Docker-compose if needed for local development
+- [x] Scripts for running frontend and backend concurrently
+- [x] Docker-compose if needed for local development (not needed for MVP)
 
 ---
 
