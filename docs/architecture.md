@@ -27,17 +27,26 @@ whoami/
     roadmap.md
     architecture.md        # this file
     project.md
+  demo/                    # Phase 0 AR feasibility demo (standalone)
   backend/
-    main.go
+    main.go                # Composition root: wiring and server startup
     internal/
-      game/                # Room and game logic
-      character/           # Character list and assignment
-      ws/                  # WebSocket handling
+      game/                # Domain + Application (room and game logic)
+        game.go            #   Domain: Room, Player, GameState
+        service.go         #   Application: use cases (CreateRoom, JoinRoom...)
+        ports.go           #   Ports: interfaces (RoomRepository, Notifier)
+      character/           # Domain + Application (character assignment)
+        character.go       #   Domain: Character, Category
+        service.go         #   Application: AssignCharacters
+      platform/            # Infrastructure / Adapters
+        memory/            #   Output adapter: in-memory repository (MVP)
+        ws/                #   Input adapter: WebSocket handler
+        http/              #   Input adapter: HTTP handlers
   frontend/
     index.html
     src/
-      components/          # React UI components
-      ar/                  # AR view (A-Frame scene)
+      pages/               # Route-level React components
+      components/          # Shared React UI components
       hooks/               # Custom React hooks
       api/                 # WebSocket client
     public/
@@ -47,11 +56,37 @@ whoami/
 
 ## Backend — Go
 
+### Architecture: Hexagonal / DDD
+
+The backend follows a hexagonal architecture (ports & adapters) with
+DDD tactical patterns. Each bounded context (`game`, `character`) is
+organized in three layers:
+
+- **Domain** — Pure structs and business rules. No external dependencies.
+  `Room`, `Player`, `GameState`, `Character` live here.
+- **Application** — Use cases that orchestrate domain logic. Services
+  receive dependencies via constructor injection (ports).
+- **Ports** — Interfaces defined where they are consumed (Go convention).
+  Example: `game.RoomRepository` is defined in `game/ports.go` and
+  implemented by `platform/memory/room_store.go`.
+- **Adapters (platform/)** — Infrastructure that implements ports or
+  drives the application:
+  - **Input (driving)**: HTTP handlers, WebSocket handlers. They receive
+    requests and call application services.
+  - **Output (driven)**: Repositories, notifiers. Services call these
+    interfaces; adapters implement them.
+
+`main.go` is the **composition root** — it creates concrete adapters,
+injects them into services, and starts the server. No magic, no DI
+framework.
+
 ### Design principles
 
 - Standard library first. Use external packages only for WebSockets.
 - No framework — `net/http` for routing, `encoding/json` for serialization.
-- Explicit dependency passing — no global state, no init() side effects.
+- Hexagonal architecture — domain has zero infrastructure imports.
+- Interfaces defined where consumed, not where implemented.
+- Explicit dependency passing via constructors — no global state, no init().
 - Goroutines for per-room game loops and WebSocket connections.
 
 ### WebSocket protocol
@@ -114,15 +149,18 @@ reliably.
 
 ### 3D card model
 
-Built entirely from A-Frame primitives (no external 3D files):
+Built entirely from A-Frame primitives (no external 3D files).
+Optimized for vertical marker orientation (phone screens as markers):
 
-- `<a-cylinder>` — pedestal base
 - `<a-box>` — card body with depth
 - `<a-plane>` — front face texture (character image)
-- `<a-plane>` — back face texture ("?" pattern)
-- `<a-text>` — character name
-- `<a-torus>` — glow ring
-- `<a-animation>` — rotation, hover, pulse
+- `<a-plane>` — back face texture (character name via Canvas, dynamic)
+- `card-glow` component — radial gradient halo (Canvas texture, pulsing)
+- `card-shadow` component — ground shadow beneath the card
+- `confetti-burst` component — particle burst on marker detection
+- `floating-symbols` component — rising symbols (?, ★, ✦, ♦)
+- `marker-appear` component — elastic scale-in + fade on detect/loss
+- Animations: Y-axis rotation, gentle hover oscillation
 
 ### Character visibility
 

@@ -77,9 +77,9 @@ browsers before investing in the full project structure.
 - [x] Project directory structure (`internal/game/`, `internal/character/`, `internal/ws/`)
 
 ### 1.3 React frontend skeleton
-- [ ] Vite + React project setup
-- [ ] Basic routing (Home, Lobby, AR View, Results)
-- [ ] Dev server running
+- [x] Vite + React project setup
+- [x] Basic routing (Home, Lobby, AR View, Results)
+- [x] Dev server running
 
 ### 1.4 Development environment
 - [ ] Scripts for running frontend and backend concurrently
